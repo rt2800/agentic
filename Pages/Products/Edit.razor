@@ -1,0 +1,54 @@
+@page "/products/edit/{Id:int}"
+@using CrudBlazorServer10.Data
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+<h3>Edit Product</h3>
+
+@if (product == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <EditForm Model="product" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label>Name</label>
+            <InputText class="form-control" @bind-Value="product.Name" />
+        </div>
+        <div class="mb-3">
+            <label>Description</label>
+            <InputTextArea class="form-control" @bind-Value="product.Description" />
+        </div>
+        <div class="mb-3">
+            <label>Price</label>
+            <InputNumber class="form-control" @bind-Value="product.Price" />
+        </div>
+        <div class="mb-3">
+            <label>Stock</label>
+            <InputNumber class="form-control" @bind-Value="product.Stock" />
+        </div>
+
+        <button class="btn btn-primary" type="submit">Save</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Product? product;
+
+    protected override async Task OnInitializedAsync()
+    {
+        product = await Db.Products.FindAsync(Id);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        Db.Products.Update(product!);
+        await Db.SaveChangesAsync();
+        Nav.NavigateTo("/products");
+    }
+}
