@@ -1,0 +1,39 @@
+@page "/products/delete/{Id:int}"
+@using CrudBlazorServer10.Data
+@inject AppDbContext Db
+@inject NavigationManager Nav
+
+<h3>Delete Product</h3>
+
+@if (product == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <p>Are you sure you want to delete "@product.Name"?</p>
+    <button class="btn btn-danger" @onclick="Delete">Delete</button>
+    <button class="btn btn-secondary" @onclick="Cancel">Cancel</button>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Product? product;
+
+    protected override async Task OnInitializedAsync()
+    {
+        product = await Db.Products.FindAsync(Id);
+    }
+
+    private async Task Delete()
+    {
+        if (product != null)
+        {
+            Db.Products.Remove(product);
+            await Db.SaveChangesAsync();
+        }
+        Nav.NavigateTo("/products");
+    }
+
+    private void Cancel() => Nav.NavigateTo("/products");
+}
